@@ -1,0 +1,206 @@
+%YAML:1.0
+# Synthetic down-looking stereo rig used by docker/make_synthetic_bag.py (derived from
+# config/config_aqua2_A6_BBDOS26_1280_720.yaml; only the rig/sensor geometry and headless options changed).
+cameras:
+    - {T_SC:
+       [0.0, -1.0, 0.0, 0.05,
+        -1.0, 0.0, 0.0, 0.0,
+        0.0, 0.0, -1.0, -0.05,
+        0.0, 0.0, 0.0, 1.0],
+       image_dimension: [640, 480],
+       distortion_coefficients: [0.0, 0.0, 0.0, 0.0],
+       distortion_type: radialtangential,
+       focal_length: [400.0, 400.0],
+       principal_point: [320.0, 240.0]}
+    - {T_SC:
+       [0.0, -1.0, 0.0, 0.05,
+        -1.0, 0.0, 0.0, -0.12,
+        0.0, 0.0, -1.0, -0.05,
+        0.0, 0.0, 0.0, 1.0],
+       image_dimension: [640, 480],
+       distortion_coefficients: [0.0, 0.0, 0.0, 0.0],
+       distortion_type: radialtangential,
+       focal_length: [400.0, 400.0],
+       principal_point: [320.0, 240.0]}
+camera_params:
+    camera_rate: 20 # just to manage the expectations of when there should be frames arriving
+    sigma_absolute_translation: 0.0 # The standard deviation of the camera extrinsics translation, e.g. 1.0e-10 for online-calib [m].
+    sigma_absolute_orientation: 0.0 # The standard deviation of the camera extrinsics orientation, e.g. 1.0e-3 for online-calib [rad].
+    sigma_c_relative_translation: 0.0 # The std. dev. of the cam. extr. transl. change between frames, e.g. 1.0e-6 for adaptive online calib (not less for numerics) [m].
+    sigma_c_relative_orientation: 0.0 # The std. dev. of the cam. extr. orient. change between frames, e.g. 1.0e-6 for adaptive online calib (not less for numerics) [rad].
+    # timestamp_tolerance: 0.005 # [s] stereo frame out-of-sync tolerance
+
+imu_params:
+    a_max: 176.0 # acceleration saturation [m/s^2]
+    g_max: 7.8 # gyro saturation [rad/s]
+
+    # Gyroscope gyro noise density [rad/s/sqrt(Hz)]
+    sigma_g_c: 0.0025411490629492976 # original 
+    # sigma_g_c: 0.01270574531 # 5 times 
+    # sigma_g_c:  0.01778804344 # 7 times 
+    # sigma_g_c: 0.025411490629492976 # 10 times 
+    
+    # gyro bias prior [rad/s]
+    sigma_bg: 8.55368076515601e-07 # original
+    # sigma_bg: 0.00000171073 # 2 times
+    
+    # Accelerometer [m/s^2/sqrt(Hz)]
+    # sigma_a_c: 0.008330529915907017 # original
+    # sigma_a_c:  0.04165264957 # 5 times 
+    sigma_a_c: 0.08330529915907017 # 10 times
+
+    # accelerometer bias prior [m/s^2]
+    sigma_ba: 2.34304645114941e-05 # accelerometer bias prior [m/s^2]
+    # sigma_ba: 2.34304645114941e-05 # 2 times
+    # sigma_ba: 0.00011715232 # 5 times
+    
+    sigma_gw_c: 0.0000165 # gyro drift noise density [rad/s^s/sqrt(Hz)] 0.00000165
+    sigma_aw_c: 0.0002874 # accelerometer drift noise density [m/s^2/sqrt(Hz)] 0.00002874
+    tau: 3600.0 # reversion time constant, currently not in use [s]
+    g: 9.81007 # Earth's acceleration due to gravity [m/s^2]
+    a0: [ 0.0, 0.0, 0.0 ] # Accelerometer bias [m/s^2]
+    imu_rate: 200
+    # tranform Body-Sensor (IMU)
+    T_BS:
+        [1.0, 0.0, 0.0, 0.0,
+         0.0, 1.0, 0.0, 0.0,
+         0.0, 0.0, 1.0, 0.0,
+         0.0, 0.0, 0.0, 1.0]
+
+sonar_params:
+    T_SSo:
+        [0.0000, 1.0000, 0.0000, 0.015995,
+         -1.0000, 0.0000, 0.0000, 0.125,
+         0.0000, 0.0000, 1.0000, 0.128,
+         0.0000, 0.0000, 0.0000, 1.0000] # Stereo Rig V2
+
+# Estimator parameters
+numKeyframes: 5 # number of keyframes in optimisation window
+numImuFrames: 4 # number of frames linked by most recent nonlinear IMU error terms
+
+# ceres optimization options
+ceres_options:
+    minIterations: 3   # minimum number of iterations always performed
+    maxIterations: 10  # never do more than these, even if not converged
+    timeLimit: 0.035   # [s] negative values will set the an unlimited time limit
+
+# detection
+detection_options:
+    threshold: 30.0      # detection threshold. By default the uniformity radius in pixels
+    octaves: 1           # number of octaves for detection. 0 means single-scale at highest resolution
+    maxNoKeypoints: 350  # restrict to a maximum of this many keypoints per image (strongest ones)   #Sharmin
+
+# delay of images [s]:
+imageDelay: 0.0
+
+# display debug images?
+displayImages: false
+publishDebugImages: false  # publish debug image to topic ~debug_image_x
+
+# use direct driver
+useDriver: false
+
+# some options for how and what to publish -- optional in ROS-free version
+publishing_options:
+    publish_rate: 100                  # rate at which odometry updates are published only works properly if imu_rate/publish_rate is an integer!!
+    publishLandmarks: true             # select, if you want to publish landmarks at all
+    landmarkQualityThreshold: 1.0e-2   # landmark with lower quality will not be published
+    maximumLandmarkQuality: 0.05       # landmark with higher quality will be published with the maximum colour intensity
+    maxPathLength: 20                  # maximum length of the published path
+    publishImuPropagatedState: false    # Should the state that is propagated with IMU messages be published? Or just the optimized ones?
+    # provide custom World frame Wc
+    T_Wc_W:
+        [1.0000, 0.0000, 0.0000, 0.0000,
+         0.0000, 1.0000, 0.0000, 0.0000,
+         0.0000, 0.0000, 1.0000, 0.0000,
+         0.0000, 0.0000, 0.0000, 1.0000]
+    trackedBodyFrame: B                # B or S, the frame of reference that will be expressed relative to the selected worldFrame
+    velocitiesFrame: Wc                # Wc, B or S,  the frames in which the velocities of the selected trackedBodyFrame will be expressed in
+
+#Sharmin
+isSonarUsed: false
+
+# Depth sensor parameters (Bar30 pressure sensor)
+# Transformation from IMU frame (S) to Depth sensor frame (D)
+# For Stereo Rig V2: depth sensor mounted behind rig 
+# T_SD: transformation from depth frame to IMU frame S |  [ R_DtoS , p_DinS] | p_S = T_SD * p_D 
+isDepthUsed: true
+depth_params:
+    T_SD: 
+        [1.0, 0.0, 0.0, 0.0,
+         0.0, 1.0, 0.0, 0.0,
+         0.0, 0.0, 1.0, 0.0,
+         0.0, 0.0, 0.0, 1.0]
+    sigma_depth: 0.005 # depth measurement noise standard deviation [m] # 0.001
+    depth_scaling: 1.0 # scaling factor to convert fresh water depth measurements (h_f) to sal water depth measurements (h_s) 
+
+# DVL sensor parameters
+# T_SV: transformation from dvl frame to IMU frame S |  [ R_VtoS , p_VinS] | p_S = T_SV * p_V 
+isDVLUsed: true
+dvl_params:
+    # For Barbados 26 Carlisle-bay dataset only
+    T_SV:
+        # [0.999999530256411, -0.0009692698500854004, 1.707265572108268e-06, -0.22191183031156242,
+        #   0.0009692534251693474, 0.9999687689933204, -0.007843569709095888, 0.04599269984578925,
+        #   5.8953233832979395e-06, 0.007843567679402313, 0.9999692387325242, 0.02026317587588274,
+        #   0.000, 0.000, 0.000,  1.000]
+    # Optimized T_SV for A6_BBDOS26 dataset
+    # T_SV:
+        [1.0, 0.0, 0.0, -0.2,
+         0.0, 1.0, 0.0, 0.0,
+         0.0, 0.0, 1.0, -0.1,
+         0.0, 0.0, 0.0, 1.0]      
+    # For greece dataset only 
+    # T_SV:
+    #     [0.999901567168, 0.000757940292, -0.014010050004, -0.221911830312,
+    #         0.001437020208, 0.987756333573, 0.155997950178, 0.045992699846,
+    #         0.013956752758, -0.156002727583, 0.987658016744, 0.020263175876,
+    #         0.000, 0.000, 0.000,  1.000]
+    noise_multiplier: 1.2 # Covariance scaling factor (multiplied with topic covariance). Lower = more weight to DVL. [dimensionless]
+    time_threshold: 0.025 # Maximum time difference between frame and DVL measurement [s]. Drop DVL if |t_frame - t_dvl| > threshold.
+    use_robust_loss: false # If true, wrap the DVL residual in a Huber loss to down-weight noisy/outlier samples instead of trusting them fully.
+    robust_loss_delta: 1.0 # Huber loss transition point, in whitened-residual (sigma) units. Only used if use_robust_loss is true.
+    constrain_z_velocity: true # If false, DVL only constrains DVL-frame X/Y velocity, not Z. NOTE: isDepthUsed is also false here, so with this off nothing gives an absolute vertical constraint (pure IMU+vision dead-reckoning for Z).
+
+# 3D Sonar realtive sensor parameters
+# T_SL: transformation from 3D sonar frame to IMU frame S |  [ R_LtoS , p_LinS] | p_S = T_SL * p_L
+is3DSonarOdomUsed: false
+3dS_params:
+    T_SL:
+        [0.9862468258343937, -0.09268757943537663, 0.1368437495465809, 0.41799011160144334,
+         -0.107351779587803, -0.9887690131967909, 0.10397804242269817, -0.03917493072793546,
+          0.12566938655526477, -0.11723843467452487, -0.9851204775064965, 0.21029060140820321,
+          0.000, 0.000, 0.000,  1.000]
+    sigma_position: 0.005 # 3D Sonar relative pose measurement noise standard deviation [m]
+    sigma_orientation: 0.0001 # 3D Sonar relative orientation measurement noise standard deviation [rad]
+
+isRelocalization: true
+histogramMethod: "CLAHE" # NONE, HISTOGRAM, CLAHE
+claheClipLimit: 2.0 
+claheTilesGridSize: 4
+resizeFactor: 1.0
+
+loop_closure_params:
+    enable: 0  
+    min_correspondences: 20 #decrease for more loop closure, might result in false loop closure (20 to 40)
+    pnp_reprojection_threshold: 25.0 #increase for more loop closure, might result in false loop closure (8 to 30)
+    pnp_ransac_iterations: 100
+    keyframe_queue: 10 # Use 1 for real-time on robot. Something around 5-10 could be ideal. -1 not to skip keyframes at all.
+    max_yaw_diff: 30.0 # Max yaw difference between keyframe and query frame (degrees)
+    max_position_diff: 6.0 # Max position difference between keyframe and query frame (meters)
+                      
+health:
+    enable: 0
+    min_keypoints: 15
+    consecutive_keyframes: 3
+    keyframe_wait_time: 2.0
+    kps_per_quadrant: 1
+
+global_map_params:
+    enable: 1
+    min_landmark_quality: 0.01
+
+output_params:
+  debug: 1
+  output_dir: /tmp/svin_out
+  # does not detect ~, so full path is needed if the path is not detected, /tmp is used a default
