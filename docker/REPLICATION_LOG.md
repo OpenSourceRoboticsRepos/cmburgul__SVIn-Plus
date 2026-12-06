@@ -4,23 +4,23 @@ year: 2026
 repo: cmburgul__SVIn-Plus
 url: https://github.com/cmburgul/SVIn-Plus
 commit: 463da80
-paper: SVIn+: Multi-Modal Framework for Robust Underwater State Estimation using 3D Sonar, Visual-Inertial, Water-Pressure, and DVL
+paper: "SVIn+: Multi-Modal Framework for Robust Underwater State Estimation using 3D Sonar, Visual-Inertial, Water-Pressure, and DVL"
 languages: C++, Python (minor)
 ros: ROS 2 Jazzy
 upstream_docker: none
 replication_files: CLAUDE.md, Dockerfile, .dockerignore, docker/run_demo.sh, docker/make_synthetic_bag.py, docker/record_and_eval.py, docker/config_synthetic.yaml
 base_image: ros:jazzy-ros-base (Ubuntu 24.04)
-gpu_required: no
-data: synthetic (generated at run time: 40 s stereo+IMU+depth+DVL ROS 2 bag, ~475 MB in /tmp of the container)
+gpu_required: "no"
+data: "synthetic (generated at run time: 40 s stereo+IMU+depth+DVL ROS 2 bag, ~475 MB in /tmp of the container)"
 demo: okvis_node (SVIn+ estimator) on a synthetic underwater figure-eight over a textured seafloor, run with VI+depth+DVL and VI-only, ATE vs ground truth
 run_command: docker build --progress=plain -t osrr/cmburgul__svin-plus:demo . && docker run --rm --name osrr_svinplus -e ROS_DOMAIN_ID=207 osrr/cmburgul__svin-plus:demo
 result: partial
-result_detail: synthetic 40 s / 35.7 m sequence: SVIn+ (VI+depth+DVL) ATE 0.011 m, 796/801 frames, 781 depth + 391 DVL factors; VIO-only ATE 0.042 m; paper's Aqua2 dataset not public, sonar path untested
+result_detail: "synthetic 40 s / 35.7 m sequence: SVIn+ (VI+depth+DVL) ATE 0.011 m, 796/801 frames, 781 depth + 391 DVL factors; VIO-only ATE 0.042 m; paper's Aqua2 dataset not public, sonar path untested"
 fixes: brisk_DIR=/usr/local/lib/CMake/brisk (BRISK installs config under capital-C CMake/); USE_SYSTEM_BRISK=ON; displayImages false for headless; rosbag2_py TopicMetadata Jazzy positional signature; launch okvis_node binary directly (ros2 run wrapper left orphan node)
 image_size: 3.92 GB
 build_minutes: 12
 work_minutes: 55
-date: 2026-12-06
+date: "2026-12-06"
 ---
 
 ## Summary
