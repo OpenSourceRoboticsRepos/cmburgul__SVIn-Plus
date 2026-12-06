@@ -94,7 +94,8 @@ ATE is after SE(3) alignment (no scale) of `/okvis_odometry` positions to ground
 ## How to reproduce
 
 ```bash
-cd /data/ecervera/OSRR/IROS/2026/repos/cmburgul__SVIn-Plus
+git clone -b osrr-replication https://github.com/OpenSourceRoboticsRepos/cmburgul__SVIn-Plus.git
+cd cmburgul__SVIn-Plus
 docker build --progress=plain -t osrr/cmburgul__svin-plus:demo .
 docker run --rm --name osrr_svinplus -e ROS_DOMAIN_ID=207 osrr/cmburgul__svin-plus:demo
 # options: -e DURATION=40 -e TURBID=20:23 -e RATE=0.5 -e ATE_MAX=0.30 ; keep outputs: -e OUT=/out/x -v $PWD/out:/out
